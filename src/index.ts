@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Mirai Agent Checks MCP server.
- * Exposes the 13 paid endpoints of https://api.mymirai.online as MCP tools.
+ * Exposes the 17 paid endpoints of https://api.mymirai.online as MCP tools.
  * Payment: x402 (USDC on Base), signed locally with the user's own key from EVM_PRIVATE_KEY.
  */
 import { readFileSync } from "node:fs";
@@ -65,6 +65,10 @@ const TOOL_NAMES: Record<string, string> = {
   "/v1/tls/check": "tls_check",
   "/v1/hash/compute": "hash_compute",
   "/v1/time/convert": "time_convert",
+  "/v1/ru/cbr-rates": "ru_cbr_rates",
+  "/v1/ru/calendar": "ru_calendar",
+  "/v1/ru/inn-validate": "ru_inn_validate",
+  "/v1/ru/text-clean": "ru_text_clean",
 };
 
 interface ToolDef {
@@ -309,7 +313,7 @@ export function createMcpServer(): Server {
     {
       capabilities: { tools: {} },
       instructions:
-        "Tools of the Mirai Agent Checks API (https://api.mymirai.online). Each call is paid per request in USDC on Base via x402, signed with the wallet in EVM_PRIVATE_KEY. Prices: $0.0015 to $0.0019 per call. First call free: one free call per client, once. Failed requests are not charged.",
+        "Tools of the Mirai Agent Checks API (https://api.mymirai.online). Each call is paid per request in USDC on Base via x402, signed with the wallet in EVM_PRIVATE_KEY. Prices: $0.0009 to $0.0019 per call. First call free: one free call per client, once. Failed requests are not charged.",
     },
   );
 

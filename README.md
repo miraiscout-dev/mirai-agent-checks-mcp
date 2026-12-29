@@ -6,13 +6,13 @@
 
 [![miraiscout-dev/mirai-agent-checks-mcp MCP server](https://glama.ai/mcp/servers/miraiscout-dev/mirai-agent-checks-mcp/badges/score.svg)](https://glama.ai/mcp/servers/miraiscout-dev/mirai-agent-checks-mcp)
 
-A [Model Context Protocol](https://modelcontextprotocol.io) server that gives AI agents 13 safety checks and data lookups from **[Mirai Agent Checks](https://api.mymirai.online)**: prompt injection screening, phishing links, sanctions, dependency vulnerabilities, email, domain and TLS checks, and everyday data utilities.
+A [Model Context Protocol](https://modelcontextprotocol.io) server that gives AI agents 17 safety checks and data lookups from **[Mirai Agent Checks](https://api.mymirai.online)**: prompt injection screening, phishing links, sanctions, dependency vulnerabilities, email, domain and TLS checks, everyday data utilities and Russian business data (Bank of Russia rates, production calendar, INN checks, text cleanup).
 
 It runs locally over stdio (or as a local streamable HTTP server) and pays each call with the [x402](https://www.x402.org) protocol in USDC on Base, using a wallet that you control.
 
 - **First call free.** Every client gets one free call, no wallet needed.
 - No account and no API key.
-- Pay per call: $0.0015 to $0.0019 USDC.
+- Pay per call: $0.0009 to $0.0019 USDC.
 - Failed requests are not charged. Request bodies are not logged by the API.
 - Without a wallet, later calls answer with the exact price and the payment terms (HTTP 402).
 
@@ -21,15 +21,15 @@ It runs locally over stdio (or as a local streamable HTTP server) and pays each 
 | | |
 |---|---|
 | First call | Free, once per client |
-| Every later call | $0.0015 to $0.0019 USDC, see the table below |
+| Every later call | $0.0009 to $0.0019 USDC, see the table below |
 | Payment | x402 v2 (v1 also accepted), USDC on Base mainnet |
 | Failed requests | Not charged |
 
-The free call is the first valid request a client sends without payment, on any of the 13 tools. A client is identified by its IP address and, when a wallet is configured, by that wallet's address. The free call does not reset. After it, each call is paid through x402.
+The free call is the first valid request a client sends without payment, on any of the 17 tools. A client is identified by its IP address and, when a wallet is configured, by that wallet's address. The free call does not reset. After it, each call is paid through x402.
 
 ## Tools
 
-The server provides 13 tools for API version 1.4.0. Each tool description in your MCP client also says when to call it, lists its parameters and shows example inputs.
+The server provides 17 tools for API version 1.5.0. Each tool description in your MCP client also says when to call it, lists its parameters and shows example inputs.
 
 | Tool | API endpoint | Price | What it does |
 |---|---|---|---|
@@ -46,6 +46,17 @@ The server provides 13 tools for API version 1.4.0. Each tool description in you
 | `tls_check` | `POST/GET /v1/tls/check` | $0.0015 | SSL/TLS certificate check for a public host: trust chain, host name, issuer, expiry dates and protocol |
 | `hash_compute` | `POST/GET /v1/hash/compute` | $0.0015 | Compute hashes (MD5, SHA-1, SHA-2, SHA-3), generate UUID v4 values or cryptographically random bytes |
 | `time_convert` | `POST/GET /v1/time/convert` | $0.0015 | Get the current time or convert ISO 8601 and Unix timestamps between IANA time zones |
+| `ru_cbr_rates` | `POST/GET /v1/ru/cbr-rates` | $0.0009 | Official Bank of Russia exchange rates in rubles for a date, plus the key rate |
+| `ru_calendar` | `POST/GET /v1/ru/calendar` | $0.0009 | Russian production calendar 2026-2027: check a day, count working days, add working days |
+| `ru_inn_validate` | `POST/GET /v1/ru/inn-validate` | $0.0009 | Format and checksum check for INN, OGRN, OGRNIP, KPP, BIK, bank account with BIK, and SNILS |
+| `ru_text_clean` | `POST/GET /v1/ru/text-clean` | $0.0019 | Russian typography cleanup, optional yo handling and a dictionary search for bureaucratic phrases |
+
+### Russian tools
+
+- **ru_cbr_rates** reads cbr.ru and caches the answers. Pass `date` (YYYY-MM-DD, default today in Moscow) and optional `codes`.
+- **ru_calendar** is compiled from articles 95 and 112 of the Russian Labour Code and Government resolutions No. 1466 of 24.09.2025 and No. 1187 of 17.09.2026. Pass `date` alone to check a day, add `to` to count working days, or add `days` to shift by working days.
+- **ru_inn_validate** works offline and never queries a registry. For `type: "account"` also pass `bik`.
+- **ru_text_clean** accepts up to 20,000 characters. Set `apply_replacements: true` to apply only the replacements marked safe.
 
 Input schemas come from the API's [openapi.json](https://api.mymirai.online/openapi.json).
 

@@ -54,14 +54,14 @@ test("package and registry metadata agree", () => {
   assert.equal(pkg.license, "MIT");
 });
 
-test("all 13 tools are listed with guidance, parameters and valid examples", async () => {
+test("all 17 tools are listed with guidance, parameters and valid examples", async () => {
   const api = await mockApi();
   const c = await connect(api);
   try {
     assert.equal(c.getServerVersion().version, pkg.version);
     const { tools } = await c.listTools();
-    assert.equal(tools.length, 13);
-    assert.equal(posts.length, 13);
+    assert.equal(tools.length, 17);
+    assert.equal(posts.length, 17);
     for (const t of tools) {
       const [, item] = posts.find(([, v]) => v.post.summary === t.title);
       const schema = item.post.requestBody.content["application/json"].schema;

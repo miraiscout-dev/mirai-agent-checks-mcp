@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.miraiscout-dev/mirai-agent-checks-mcp",
   "title": "Mirai Agent Checks",
-  "description": "13 safety checks and data lookups for AI agents. First call free, then x402 pay-per-call in USDC.",
-  "version": "1.2.0",
+  "description": "17 safety checks and data lookups for AI agents. First call free, then x402 pay-per-call in USDC.",
+  "version": "1.3.0",
   "websiteUrl": "https://api.mymirai.online",
   "repository": {
     "url": "https://github.com/miraiscout-dev/mirai-agent-checks-mcp",
@@ -13,7 +13,7 @@
     {
       "registryType": "npm",
       "identifier": "@miraiscout/mirai-agent-checks-mcp",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "transport": {
         "type": "stdio"
       },

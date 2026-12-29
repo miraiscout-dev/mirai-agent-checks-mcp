@@ -83,6 +83,30 @@ export const GUIDES: Record<string, ToolGuide> = {
     returns: "Unix seconds and milliseconds, ISO UTC, weekday, ISO week and the local time with offset for each requested zone.",
     extraExample: { time: 1798531200, to_timezones: ["Europe/London", "Asia/Tokyo"] },
   },
+  ru_cbr_rates: {
+    when: "When a Russian invoice, accounting entry, contract or report needs the official Bank of Russia exchange rate of a currency against the ruble on a given date, or the Bank of Russia key rate in effect on that date.",
+    notFor: "Euro-based ECB rates (use fx_rates), live market quotes or crypto prices. The key rate exists only since 2013-09-17.",
+    returns: "the date the rates apply to, and per currency the ISO code, Russian name, nominal, rubles per nominal and rubles per one unit; key_rate with its percentage, start date and previous value; the source.",
+    extraExample: { codes: ["USD", "EUR", "CNY"] },
+  },
+  ru_calendar: {
+    when: "When planning deadlines, deliveries, payments or payroll in Russia in 2026 or 2027: to learn whether a date is a working day, to count working days and hours in a period, or to find the date N working days later or earlier.",
+    notFor: "Years other than 2026 and 2027, regional holidays, or six-day work weeks.",
+    returns: "for check: the day type, holiday name, transfer note and whether it is a shortened pre-holiday day; for count: working days, days off, holidays and working hours, both ends included; for add: the resulting date. Always includes the legal sources (Labour Code and Government resolutions).",
+    extraExample: { date: "2026-12-25", days: 10 },
+  },
+  ru_inn_validate: {
+    when: "Before saving or paying with Russian company or banking details, to catch typos in an INN (10 or 12 digits), OGRN, OGRNIP, KPP, BIK, a 20-digit bank account checked against its BIK, or a SNILS.",
+    notFor: "Finding out whether a company exists or who owns an identifier. Only format and checksums are checked, offline.",
+    returns: "valid, the identifier type, the normalized value, a machine-readable code and an explanation in Russian.",
+    extraExample: { value: "30101810400000000225", type: "account", bik: "044525225" },
+  },
+  ru_text_clean: {
+    when: "Before publishing or sending Russian text: to fix typography (guillemets, dashes, spacing, non-breaking spaces), to restore or remove the letter yo, and to find stiff bureaucratic wording with plainer alternatives.",
+    notFor: "Rewriting, summarizing or translating text, or languages other than Russian. It is rule-based and uses no AI model.",
+    returns: "the cleaned text, counts of typography changes, and a list of bureaucratic phrases with start and end offsets, suggested replacements and a safe flag. With apply_replacements=true the safe replacements are applied and text_before_replacements is included.",
+    extraExample: { text: "Еще один отчет подготовлен в целях проверки данных.", yo: "restore" },
+  },
 };
 
 type Schema = Record<string, any>;
