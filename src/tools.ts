@@ -1,5 +1,6 @@
 /** Guidance that tells an agent when to pick each tool. */
 export interface ToolGuide {
+  alwaysPaid?: boolean;
   when: string;
   notFor: string;
   returns: string;
@@ -107,6 +108,13 @@ export const GUIDES: Record<string, ToolGuide> = {
     returns: "the cleaned text, counts of typography changes, and a list of bureaucratic phrases with start and end offsets, suggested replacements and a safe flag. With apply_replacements=true the safe replacements are applied and text_before_replacements is included.",
     extraExample: { text: "Еще один отчет подготовлен в целях проверки данных.", yo: "restore" },
   },
+  ru_text_rewrite: {
+    alwaysPaid: true,
+    when: "When Russian text is stiff, bureaucratic or full of clichés and you need a plainly rewritten version that keeps the meaning, facts, numbers, dates and names. Choose style neutral, business or simple. Input is limited to 6000 characters.",
+    notFor: "Cheap typography fixes or just listing bureaucratic phrases (use ru_text_clean), translation, summarizing, or texts longer than 6000 characters. The text is sent to a third-party model provider, so do not pass secrets.",
+    returns: "the rewritten text, the style used, input and output lengths, and the model and provider that produced it.",
+    extraExample: { text: "В целях повышения эффективности осуществляется проведение проверок.", style: "simple" },
+  },
 };
 
 type Schema = Record<string, any>;
@@ -141,6 +149,6 @@ export function buildDescription(name: string, summary: string, schema: Schema, 
     "Parameters:\n" + describeParams(schema),
     g ? "Returns: " + g.returns : "",
     examples.length ? "Examples:\n" + examples.join("\n") : "",
-    "Price: $" + price + " USDC per call, paid automatically via x402 from the wallet in EVM_PRIVATE_KEY. First call free: each client gets one free call in total. After that, without a wallet the tool returns the payment terms (HTTP 402) instead of a result.",
+    g?.alwaysPaid ? "Price: $" + price + " USDC per call, paid automatically via x402 from the wallet in EVM_PRIVATE_KEY. Always paid: the free first call does not apply to this tool. Without a wallet the tool returns the payment terms (HTTP 402) instead of a result." : "Price: $" + price + " USDC per call, paid automatically via x402 from the wallet in EVM_PRIVATE_KEY. First call free: each client gets one free call in total. After that, without a wallet the tool returns the payment terms (HTTP 402) instead of a result.",
   ].filter(Boolean).join("\n\n");
 }

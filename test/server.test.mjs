@@ -54,19 +54,19 @@ test("package and registry metadata agree", () => {
   assert.equal(pkg.license, "MIT");
 });
 
-test("all 17 tools are listed with guidance, parameters and valid examples", async () => {
+test("all 18 tools are listed with guidance, parameters and valid examples", async () => {
   const api = await mockApi();
   const c = await connect(api);
   try {
     assert.equal(c.getServerVersion().version, pkg.version);
     const { tools } = await c.listTools();
-    assert.equal(tools.length, 17);
-    assert.equal(posts.length, 17);
+    assert.equal(tools.length, 18);
+    assert.equal(posts.length, 18);
     for (const t of tools) {
       const [, item] = posts.find(([, v]) => v.post.summary === t.title);
       const schema = item.post.requestBody.content["application/json"].schema;
       assert.deepEqual(t.inputSchema, schema);
-      for (const part of ["When to call:", "Not for:", "Parameters:", "Returns:", "Examples:", "First call free"]) assert.ok(t.description.includes(part), t.name + " " + part);
+      for (const part of ["When to call:", "Not for:", "Parameters:", "Returns:", "Examples:", t.name === "ru_text_rewrite" ? "Always paid" : "First call free"]) assert.ok(t.description.includes(part), t.name + " " + part);
       for (const k of Object.keys(schema.properties)) assert.ok(t.description.includes("- " + k + " ("), t.name + "." + k);
       assert.ok(t.description.includes("$" + item.post["x-payment-info"].price.amount + " USDC"));
       const ex = GUIDES[t.name].extraExample;

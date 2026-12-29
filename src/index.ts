@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Mirai Agent Checks MCP server.
- * Exposes the 17 paid endpoints of https://api.mymirai.online as MCP tools.
+ * Exposes the 18 paid endpoints of https://api.mymirai.online as MCP tools.
  * Payment: x402 (USDC on Base), signed locally with the user's own key from EVM_PRIVATE_KEY.
  */
 import { readFileSync } from "node:fs";
@@ -69,6 +69,7 @@ const TOOL_NAMES: Record<string, string> = {
   "/v1/ru/calendar": "ru_calendar",
   "/v1/ru/inn-validate": "ru_inn_validate",
   "/v1/ru/text-clean": "ru_text_clean",
+  "/v1/ru/text-rewrite": "ru_text_rewrite",
 };
 
 interface ToolDef {
@@ -109,20 +110,25 @@ function readKey(): KeyState {
   return { kind: "ok", key: hex as `0x${string}` };
 }
 
-let payingFetch: typeof fetch | null = null;
+const payingFetches = new Map<string, typeof fetch>();
+// The rewrite tool costs $0.10; every other tool keeps the $0.01 cap.
+const REWRITE_PATH = "/v1/ru/text-rewrite";
 let payerAddress: string | null = null;
 
-function getPayingFetch(): typeof fetch | null {
+function getPayingFetch(path: string): typeof fetch | null {
   const ks = readKey();
   if (ks.kind !== "ok") return null;
-  if (payingFetch) return payingFetch;
+  const capKey = path === REWRITE_PATH ? "rewrite" : "default";
+  const cached = payingFetches.get(capKey);
+  if (cached) return cached;
   const account = privateKeyToAccount(ks.key);
   payerAddress = account.address;
-  const maxUsd = (process.env.MIRAI_MAX_PRICE_USD ? `$${process.env.MIRAI_MAX_PRICE_USD}` : "$0.01") as `$${string}`;
+  const cap = capKey === "rewrite" ? 100000n : 10000n;
+  const maxUsd = (process.env.MIRAI_MAX_PRICE_USD ? `${process.env.MIRAI_MAX_PRICE_USD}` : capKey === "rewrite" ? "$0.10" : "$0.01") as `${string}`;
   const client = new x402Client()
     .register(EXPECTED_NETWORK, new ExactEvmScheme(account))
     .setSpendControls({ maxAmountPerPayment: maxUsd })
-    // Only pay the published recipient, in USDC on Base, and never more than 0.01 USDC.
+    // Only pay the published recipient, in USDC on Base, and never more than the tool's cap.
     .registerPolicy((_version, reqs) =>
       reqs.filter((r) => {
         const rr = r as unknown as { network: string; asset: string; payTo: string; amount?: string; maxAmountRequired?: string };
@@ -136,11 +142,12 @@ function getPayingFetch(): typeof fetch | null {
         } catch {
           return false;
         }
-        return netOk && assetOk && toOk && amt <= 10000n;
+        return netOk && assetOk && toOk && amt <= cap;
       }),
     );
-  payingFetch = wrapFetchWithPayment(fetch, client) as typeof fetch;
-  return payingFetch;
+  const pf = wrapFetchWithPayment(fetch, client) as typeof fetch;
+  payingFetches.set(capKey, pf);
+  return pf;
 }
 
 // ---------- HTTP ----------
@@ -168,7 +175,7 @@ async function callApi(path: string, body: unknown, f: typeof fetch): Promise<Re
   try {
     return await postJson(BASE_URL, path, body, f);
   } catch (err) {
-    if (BASE_URL === DEFAULT_BASE) return await postJson(FALLBACK_BASE, path, body, f);
+    if (BASE_URL === DEFAULT_BASE && !(path === REWRITE_PATH && f !== fetch)) return await postJson(FALLBACK_BASE, path, body, f);
     throw err;
   }
 }
@@ -237,7 +244,7 @@ function text(s: string, isError = false): CallToolResult {
 
 async function runTool(tool: ToolDef, args: unknown): Promise<CallToolResult> {
   const ks = readKey();
-  const payer = getPayingFetch();
+  const payer = getPayingFetch(tool.path);
   let res: Response;
   try {
     res = await callApi(tool.path, args, payer ?? fetch);
@@ -313,7 +320,7 @@ export function createMcpServer(): Server {
     {
       capabilities: { tools: {} },
       instructions:
-        "Tools of the Mirai Agent Checks API (https://api.mymirai.online). Each call is paid per request in USDC on Base via x402, signed with the wallet in EVM_PRIVATE_KEY. Prices: $0.0009 to $0.0019 per call. First call free: one free call per client, once. Failed requests are not charged.",
+        "Tools of the Mirai Agent Checks API (https://api.mymirai.online). Each call is paid per request in USDC on Base via x402, signed with the wallet in EVM_PRIVATE_KEY. Prices: $0.0009 to $0.0019 per call, and $0.10 for ru_text_rewrite. First call free: one free call per client, once, except ru_text_rewrite, which is always paid. Failed requests are not charged.",
     },
   );
 
