@@ -1,0 +1,55 @@
+{
+  "name": "mirai-agent-checks-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for Mirai Agent Checks: pay-per-call safety checks and data lookups for AI agents, paid via x402 in USDC on Base.",
+  "type": "module",
+  "license": "MIT",
+  "mcpName": "io.github.miraiscout-dev/mirai-agent-checks-mcp",
+  "homepage": "https://api.mymirai.online",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/miraiscout-dev/mirai-agent-checks-mcp.git"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "x402",
+    "x402-client",
+    "ai-agents",
+    "prompt-injection",
+    "phishing",
+    "sanctions",
+    "base",
+    "usdc"
+  ],
+  "bin": {
+    "mirai-agent-checks-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "server.json"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && cp src/openapi.json dist/openapi.json && chmod +x dist/index.js",
+    "start": "node dist/index.js",
+    "start:http": "node dist/index.js --http",
+    "test": "npm run build && node test/e2e.mjs",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@x402/evm": "^2.35.0",
+    "@x402/fetch": "^2.35.0",
+    "viem": "^2.58.16"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
