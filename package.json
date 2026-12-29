@@ -1,6 +1,6 @@
 {
   "name": "mirai-agent-checks-mcp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "MCP server for Mirai Agent Checks: pay-per-call safety checks and data lookups for AI agents, paid via x402 in USDC on Base.",
   "type": "module",
   "license": "MIT",

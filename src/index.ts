@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Mirai Agent Checks MCP server.
- * Exposes the 9 paid endpoints of https://api.mymirai.online as MCP tools.
+ * Exposes the 13 paid endpoints of https://api.mymirai.online as MCP tools.
  * Payment: x402 (USDC on Base), signed locally with the user's own key from EVM_PRIVATE_KEY.
  */
 import { readFileSync } from "node:fs";
@@ -60,6 +60,10 @@ const TOOL_NAMES: Record<string, string> = {
   "/v1/url/phishing": "url_phishing_check",
   "/v1/crypto/sanctions": "crypto_sanctions_check",
   "/v1/convert/data": "convert_data",
+  "/v1/email/check": "email_check",
+  "/v1/tls/check": "tls_check",
+  "/v1/hash/compute": "hash_compute",
+  "/v1/time/convert": "time_convert",
 };
 
 interface ToolDef {
@@ -313,7 +317,8 @@ export function createMcpServer(): Server {
         title: t.title,
         readOnlyHint: true,
         destructiveHint: false,
-        idempotentHint: true,
+        // Random values and the current time differ between calls.
+        idempotentHint: t.name !== "hash_compute" && t.name !== "time_convert",
         openWorldHint: true,
       },
     })),

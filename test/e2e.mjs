@@ -32,9 +32,30 @@ console.log("------------------------");
 const reply = res.content.map((c) => c.text).join("\n");
 const ok402 = res.isError === true && /402/.test(reply) && /EVM_PRIVATE_KEY/.test(reply) && /\$0\.0015/.test(reply);
 
+// Check all four tools added in 1.1.0, also without payment.
+let newToolsOk = true;
+const newTools = [
+  ["email_check", "/v1/email/check"],
+  ["tls_check", "/v1/tls/check"],
+  ["hash_compute", "/v1/hash/compute"],
+  ["time_convert", "/v1/time/convert"],
+];
+for (const [name, path] of newTools) {
+  const op = openapi.paths[path].post;
+  const tool = tools.find((t) => t.name === name);
+  const result = await client.callTool({ name, arguments: op.requestBody.content["application/json"].example });
+  const message = result.content.map((c) => c.text).join("\n");
+  const ok = Boolean(tool) && tool.description.includes("$0.0015 USDC") && result.isError === true &&
+    /HTTP 402/.test(message) && /EVM_PRIVATE_KEY/.test(message) && message.includes("$0.0015") &&
+    message.includes(path);
+  console.log("---- " + name + " reply ----");
+  console.log(message);
+  if (!ok) newToolsOk = false;
+}
+
 const bad = await client.callTool({ name: "no_such_tool", arguments: {} }).catch((e) => ({ isError: true, content: [{ text: String(e.message) }] }));
 console.log("unknown tool ->", bad.isError, bad.content[0].text.slice(0, 120));
 
 await client.close();
-console.log(tools.length === 9 && schemaOk && ok402 ? "E2E OK" : "E2E FAILED");
-process.exit(tools.length === 9 && schemaOk && ok402 ? 0 : 1);
+console.log(tools.length === 13 && schemaOk && ok402 && newToolsOk ? "E2E OK" : "E2E FAILED");
+process.exit(tools.length === 13 && schemaOk && ok402 && newToolsOk ? 0 : 1);

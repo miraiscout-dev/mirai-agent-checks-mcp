@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/mirai-agent-checks-mcp.svg)](https://www.npmjs.com/package/mirai-agent-checks-mcp)
 
-A [Model Context Protocol](https://modelcontextprotocol.io) server that exposes the nine paid endpoints of **[Mirai Agent Checks](https://api.mymirai.online)** as MCP tools. It runs locally over stdio (or as a local streamable HTTP server) and pays each call with the [x402](https://www.x402.org) protocol in USDC on Base, using a wallet that you control.
+A [Model Context Protocol](https://modelcontextprotocol.io) server that exposes the 13 paid endpoints of **[Mirai Agent Checks](https://api.mymirai.online)** as MCP tools. It runs locally over stdio (or as a local streamable HTTP server) and pays each call with the [x402](https://www.x402.org) protocol in USDC on Base, using a wallet that you control.
 
 - No account and no API key.
 - Pay per call: $0.0015 to $0.0019 USDC.
@@ -10,6 +10,8 @@ A [Model Context Protocol](https://modelcontextprotocol.io) server that exposes 
 - Without a wallet, every tool still answers with the exact price and the payment terms (HTTP 402), so an agent can see what a call would cost.
 
 ## Tools
+
+The server provides 13 tools, matching API version 1.3.0.
 
 | Tool | API endpoint | Price | What it does |
 |---|---|---|---|
@@ -22,6 +24,10 @@ A [Model Context Protocol](https://modelcontextprotocol.io) server that exposes 
 | `url_phishing_check` | `POST /v1/url/phishing` | $0.0017 | Phishing risk score for a URL; the page itself is not downloaded |
 | `crypto_sanctions_check` | `POST /v1/crypto/sanctions` | $0.0015 | Check a crypto address against the OFAC SDN list |
 | `convert_data` | `POST /v1/convert/data` | $0.0015 | Convert between JSON, YAML, CSV and XML (up to 256 KB) |
+| `email_check` | `POST /v1/email/check` | $0.0015 | Email syntax and mail servers (MX); flags disposable, free and role addresses without contacting the mailbox |
+| `tls_check` | `POST /v1/tls/check` | $0.0015 | SSL/TLS certificate check for a public host: trust chain, host name, issuer, expiry dates and protocol |
+| `hash_compute` | `POST /v1/hash/compute` | $0.0015 | Compute hashes (MD5, SHA-1, SHA-2, SHA-3), generate UUID v4 values or cryptographically random bytes |
+| `time_convert` | `POST /v1/time/convert` | $0.0015 | Get the current time or convert ISO 8601 and Unix timestamps between IANA time zones |
 
 Input schemas are taken from the API's [openapi.json](https://api.mymirai.online/openapi.json).
 
@@ -108,7 +114,7 @@ How to pay:
 ```bash
 npm install
 npm run build
-npm test        # builds, starts the stdio server, lists tools, calls fx_rates without a key
+npm test        # builds, starts the stdio server, lists all tools and calls five of them without a key
 ```
 
 The test makes unpaid requests only; it never signs a payment.
