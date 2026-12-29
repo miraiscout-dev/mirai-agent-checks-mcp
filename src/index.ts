@@ -17,6 +17,7 @@ import {
 import { x402Client, wrapFetchWithPayment, decodePaymentResponseHeader } from "@x402/fetch";
 import { ExactEvmScheme } from "@x402/evm";
 import { privateKeyToAccount } from "viem/accounts";
+import { buildDescription } from "./tools.js";
 
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
   name: string;
@@ -86,7 +87,7 @@ for (const [path, item] of Object.entries(openapi.paths)) {
     name: TOOL_NAMES[path],
     path,
     title: post.summary,
-    description: `${desc} Price: $${price} USDC per call, paid automatically via x402 from the wallet in EVM_PRIVATE_KEY. Without a wallet the tool returns the payment terms (HTTP 402) instead of a result.`,
+    description: buildDescription(TOOL_NAMES[path], desc, post.requestBody.content["application/json"].schema, post.requestBody.content["application/json"].example, price),
     inputSchema: post.requestBody.content["application/json"].schema,
     priceUsd: price,
     amountAtomic: post["x-payment-info"]?.amountAtomic ?? "",
@@ -149,6 +150,7 @@ async function postJson(base: string, path: string, body: unknown, f: typeof fet
         "content-type": "application/json",
         accept: "application/json",
         "user-agent": `${pkg.name}/${pkg.version} (MCP)`,
+        ...(payerAddress ? { "x-wallet": payerAddress } : {}),
       },
       body: JSON.stringify(body ?? {}),
       signal: ctrl.signal,
@@ -208,6 +210,7 @@ function paymentNeededMessage(tool: ToolDef, res: Response, bodyText: string, re
   return [
     `Payment required (HTTP 402): "${tool.title}" costs $${price} USDC per call on Base (x402).`,
     reason,
+    res.headers.get("x-free-trial") === "exhausted" ? "The one free call for this client has already been used." : "",
     "",
     "How to pay:",
     "1. Use a dedicated EVM wallet with a small balance of USDC on Base. The payer does not need ETH: x402 exact payments are settled by the facilitator.",
@@ -276,6 +279,9 @@ async function runTool(tool: ToolDef, args: unknown): Promise<CallToolResult> {
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       out.structuredContent = parsed as Record<string, unknown>;
     }
+    if (res.headers.get("x-free-trial") === "used") {
+      out.content.push({ type: "text", text: "This was the one free call for this client. Later calls are paid via x402." });
+    }
     const prh = res.headers.get("payment-response") || res.headers.get("x-payment-response");
     if (prh) {
       try {
@@ -303,7 +309,7 @@ export function createMcpServer(): Server {
     {
       capabilities: { tools: {} },
       instructions:
-        "Tools of the Mirai Agent Checks API (https://api.mymirai.online). Each call is paid per request in USDC on Base via x402, signed with the wallet in EVM_PRIVATE_KEY. Prices: $0.0015 to $0.0019 per call. Failed requests are not charged.",
+        "Tools of the Mirai Agent Checks API (https://api.mymirai.online). Each call is paid per request in USDC on Base via x402, signed with the wallet in EVM_PRIVATE_KEY. Prices: $0.0015 to $0.0019 per call. First call free: one free call per client, once. Failed requests are not charged.",
     },
   );
 
@@ -403,7 +409,7 @@ Usage:
   mirai-agent-checks-mcp --http     streamable HTTP transport on MCP_HTTP_HOST:MCP_HTTP_PORT (default 127.0.0.1:3333, path /mcp)
 
 Environment:
-  EVM_PRIVATE_KEY     private key of the user's wallet holding USDC on Base; without it tools return the 402 payment terms
+  EVM_PRIVATE_KEY     private key of the user's wallet holding USDC on Base; without it the first call is free and later calls return the 402 payment terms
   MIRAI_API_URL       API base URL (default ${DEFAULT_BASE})
   MIRAI_MAX_PRICE_USD per-call spending cap in USD (default 0.01)
   MIRAI_TIMEOUT_MS    request timeout (default 60000)`);

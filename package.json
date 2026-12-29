@@ -1,7 +1,7 @@
 {
   "name": "@miraiscout/mirai-agent-checks-mcp",
-  "version": "1.1.0",
-  "description": "MCP server for Mirai Agent Checks: pay-per-call safety checks and data lookups for AI agents, paid via x402 in USDC on Base.",
+  "version": "1.2.0",
+  "description": "MCP server for Mirai Agent Checks: 13 safety checks and data lookups for AI agents. First call free, then pay per call via x402 in USDC on Base.",
   "type": "module",
   "license": "MIT",
   "mcpName": "io.github.miraiscout-dev/mirai-agent-checks-mcp",
@@ -39,8 +39,9 @@
     "build": "tsc -p tsconfig.json && cp src/openapi.json dist/openapi.json && chmod +x dist/index.js",
     "start": "node dist/index.js",
     "start:http": "node dist/index.js --http",
-    "test": "npm run build && node test/e2e.mjs",
-    "prepack": "npm run build"
+    "test": "npm run build && node --test test/server.test.mjs",
+    "prepack": "npm run build",
+    "test:live": "npm run build && node --test test/live.test.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
@@ -51,5 +52,8 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "typescript": "^7.1.2"
+  },
+  "bugs": {
+    "url": "https://github.com/miraiscout-dev/mirai-agent-checks-mcp/issues"
   }
 }

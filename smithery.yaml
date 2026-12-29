@@ -1,0 +1,17 @@
+# Smithery deployment config. Smithery closed its hosting and CLI on 2026-10-31;
+# this file is kept for tools that still read smithery.yaml.
+runtime: "container"
+build:
+  dockerfile: "Dockerfile"
+  dockerBuildPath: "."
+startCommand:
+  type: "http"
+  configSchema:
+    type: object
+    properties: {}
+  commandFunction: |-
+    (config) => ({
+      command: 'node',
+      args: ['dist/index.js', '--http'],
+      env: { MCP_HTTP_HOST: '0.0.0.0', MCP_HTTP_PORT: '8081' }
+    })

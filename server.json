@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.miraiscout-dev/mirai-agent-checks-mcp",
   "title": "Mirai Agent Checks",
-  "description": "Pay-per-call safety checks and data lookups for AI agents, paid via x402 in USDC on Base.",
-  "version": "1.1.0",
+  "description": "13 safety checks and data lookups for AI agents. First call free, then x402 pay-per-call in USDC.",
+  "version": "1.2.0",
   "websiteUrl": "https://api.mymirai.online",
   "repository": {
     "url": "https://github.com/miraiscout-dev/mirai-agent-checks-mcp",
@@ -13,12 +13,14 @@
     {
       "registryType": "npm",
       "identifier": "@miraiscout/mirai-agent-checks-mcp",
-      "version": "1.1.0",
-      "transport": { "type": "stdio" },
+      "version": "1.2.0",
+      "transport": {
+        "type": "stdio"
+      },
       "environmentVariables": [
         {
           "name": "EVM_PRIVATE_KEY",
-          "description": "Private key of your wallet holding USDC on Base. Used locally to sign x402 payments. Without it, tools return the payment terms.",
+          "description": "Private key of your wallet holding USDC on Base. Used locally to sign x402 payments. Without it, the first call is free and later calls return the payment terms.",
           "isRequired": false,
           "isSecret": true
         }
