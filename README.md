@@ -1,6 +1,6 @@
 # Mirai Agent Checks MCP server
 
-[![npm](https://img.shields.io/npm/v/mirai-agent-checks-mcp.svg)](https://www.npmjs.com/package/mirai-agent-checks-mcp)
+[![npm](https://img.shields.io/npm/v/@miraiscout/mirai-agent-checks-mcp.svg)](https://www.npmjs.com/package/@miraiscout/mirai-agent-checks-mcp)
 
 A [Model Context Protocol](https://modelcontextprotocol.io) server that exposes the 13 paid endpoints of **[Mirai Agent Checks](https://api.mymirai.online)** as MCP tools. It runs locally over stdio (or as a local streamable HTTP server) and pays each call with the [x402](https://www.x402.org) protocol in USDC on Base, using a wallet that you control.
 
@@ -44,7 +44,7 @@ Add to `claude_desktop_config.json`:
   "mcpServers": {
     "mirai-agent-checks": {
       "command": "npx",
-      "args": ["-y", "mirai-agent-checks-mcp"],
+      "args": ["-y", "@miraiscout/mirai-agent-checks-mcp"],
       "env": {
         "EVM_PRIVATE_KEY": "0xYOUR_WALLET_PRIVATE_KEY"
       }
@@ -62,7 +62,7 @@ Add to `.cursor/mcp.json`:
   "mcpServers": {
     "mirai-agent-checks": {
       "command": "npx",
-      "args": ["-y", "mirai-agent-checks-mcp"],
+      "args": ["-y", "@miraiscout/mirai-agent-checks-mcp"],
       "env": {
         "EVM_PRIVATE_KEY": "0xYOUR_WALLET_PRIVATE_KEY"
       }
@@ -90,7 +90,7 @@ The server signs a payment only when the service asks for USDC on Base mainnet, 
 ## Streamable HTTP mode
 
 ```bash
-npx -y mirai-agent-checks-mcp --http
+npx -y @miraiscout/mirai-agent-checks-mcp --http
 # MCP endpoint: http://127.0.0.1:3333/mcp   (stateless streamable HTTP)
 # Health:       http://127.0.0.1:3333/health
 ```
