@@ -16,6 +16,8 @@ It runs locally over stdio (or as a local streamable HTTP server) and pays each 
 - Failed requests are not charged. Request bodies are not logged by the API.
 - Without a wallet, later calls answer with the exact price and the payment terms (HTTP 402).
 
+Made by Mirai. More projects: [mymirai.ru](https://mymirai.ru/).
+
 ## Pricing and the free call
 
 | | |
@@ -254,6 +256,7 @@ MIRAI_LIVE=1 npm run test:live   # optional check against the real API, never pa
 
 ## Links
 
+- Portfolio and other projects by Mirai: https://mymirai.ru/
 - API: https://api.mymirai.online
 - Overview: https://api.mymirai.online/v1
 - llms.txt: https://api.mymirai.online/llms.txt
